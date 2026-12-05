@@ -2,21 +2,9 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { motion } from "motion/react";
-import type { UpstreamStats } from "@/lib/github";
+import type { Journey } from "@/lib/github";
 
 const GITHUB_USERNAME = "kripa-sindhu-007";
-
-// Outfit has no U+2605 and the Material Symbols ligature does not form here, so
-// the star is an inline path. Do not swap it back to a glyph.
-
-// No API expresses "this fix resolves a downstream regression" — the connection
-// exists only in prose on the linked issue. Keyed to the pull request so it
-// disappears with it rather than quietly ageing on the page.
-const DOWNSTREAM = {
-  pr: 2373,
-  text: "resolves a shallow-push regression in flipt-io/flipt (4.9k stars)",
-  url: "https://github.com/flipt-io/flipt/issues/6478",
-};
 
 /** Simple original silhouettes rather than the trademarked emblems. */
 function JokerMark() {
@@ -175,14 +163,23 @@ const fadeIn = {
  * The container stays pointer-events-none, so only the links themselves take
  * clicks and everything behind the card is still reachable.
  *
- * Presentational only. Counts are fetched on the server (see lib/github.ts) and
- * passed in, so the browser makes no GitHub calls and the numbers are in the
- * server-rendered HTML rather than arriving late and shifting the layout.
+ * Presentational only: the journey is resolved on the server (lib/github.ts)
+ * and the counts come from lib/contributions.ts, so nothing here calls GitHub
+ * and nothing arrives late to shift the layout.
  */
-export default function UpstreamCard({ upstream }: { upstream: UpstreamStats }) {
-  const downstream = upstream.recent.some((pr) => pr.number === DOWNSTREAM.pr);
+export default function HeroCards({
+  journey,
+  merged,
+  repos,
+}: {
+  journey: Journey;
+  /** upstream PRs merged in the Open Source section's six-month window */
+  merged: number;
+  repos: number;
+}) {
   const slot = useSyncExternalStore(subscribeToSlot, currentSlot, serverSlot);
   const snippet = SNIPPETS[slot];
+  const last = journey.steps.length - 1;
 
   return (
     <motion.div
@@ -191,7 +188,7 @@ export default function UpstreamCard({ upstream }: { upstream: UpstreamStats }) 
       animate="show"
       className="relative z-20 mt-16 lg:mt-0 lg:absolute lg:right-12 xl:right-20 lg:top-1/2 lg:-translate-y-1/2 w-full lg:w-[400px] xl:w-[440px] space-y-3 pointer-events-none"
     >
-      {/* Upstream contributions card */}
+      {/* OpenFeature path card */}
       <motion.div
         variants={fadeIn}
         className="animate-float bg-surface-container-low/40 backdrop-blur-2xl p-6 rounded-xl border border-outline-variant/8 shadow-[0_8px_60px_rgba(0,0,0,0.5)]"
@@ -200,16 +197,12 @@ export default function UpstreamCard({ upstream }: { upstream: UpstreamStats }) 
         <div className="flex justify-between items-center mb-5">
           <div className="flex items-center gap-2.5">
             <div className="w-5 h-5 rounded bg-primary/10 flex items-center justify-center">
-              <svg
-                viewBox="0 0 16 16"
-                className="w-3.5 h-3.5 fill-primary"
-                aria-hidden="true"
-              >
-                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
-              </svg>
+              <span className="material-symbols-outlined text-primary text-[14px]!" aria-hidden="true">
+                route
+              </span>
             </div>
             <span className="font-mono text-[10px] tracking-[0.2em] text-on-surface-variant/60 uppercase">
-              Upstream_PRs
+              OpenFeature_Path
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -221,15 +214,15 @@ export default function UpstreamCard({ upstream }: { upstream: UpstreamStats }) 
             >
               @{GITHUB_USERNAME}
             </a>
-            {upstream.live ? (
-              <span className="relative flex h-1.5 w-1.5" title="Live from the GitHub API">
+            {journey.live ? (
+              <span className="relative flex h-1.5 w-1.5" title="Checked against GitHub daily">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-60" />
                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-green-400" />
               </span>
             ) : (
               <span
                 className="flex items-center gap-1.5"
-                title="GitHub rate-limited the request; showing the last known list"
+                title="GitHub could not be reached; showing the settled steps only"
               >
                 <span className="font-mono text-[8px] uppercase tracking-wider text-on-surface-variant/35">
                   cached
@@ -240,77 +233,68 @@ export default function UpstreamCard({ upstream }: { upstream: UpstreamStats }) 
           </div>
         </div>
 
-        <div className="space-y-4">
-          <p className="font-mono text-[9px] leading-relaxed text-on-surface-variant/40">
-            Pull requests into repositories maintained by other people.
-          </p>
+        <p className="font-mono text-[9px] leading-relaxed text-on-surface-variant/40 mb-5">
+          From outside contributor to inside the project. Each step links to its public record.
+        </p>
 
-          {/* Named, not counted: at these numbers the repository carries far
-              more than any total would. Stars are the repository's, labelled as
-              such, and sit on the row they belong to. */}
-          <div className="space-y-px">
-            {upstream.recent.map((pr) => (
+        {/* Timeline: the newest step is lit, like open-source days in the heatmap */}
+        <ol className="relative pl-6 space-y-5">
+          <span
+            aria-hidden="true"
+            className="absolute left-[5px] top-2 bottom-2 w-px bg-gradient-to-b from-primary/15 to-primary/45"
+          />
+          {journey.steps.map((step, i) => (
+            <li key={step.role} className="relative">
+              <span
+                aria-hidden="true"
+                className={`absolute -left-6 top-[5px] w-[11px] h-[11px] rounded-full ${
+                  i === last
+                    ? "bg-primary ring-[1.5px] ring-on-surface/75 shadow-[0_0_12px_color-mix(in_srgb,var(--color-primary)_65%,transparent)]"
+                    : "bg-primary/35 border border-primary/40"
+                }`}
+              />
+              <div className="flex items-baseline justify-between gap-3">
+                <span
+                  className={`font-headline text-[15px] font-semibold tracking-tight ${
+                    i === last ? "text-on-surface" : "text-on-surface/70"
+                  }`}
+                >
+                  {step.role}
+                </span>
+                <span className="font-mono text-[9px] text-on-surface-variant/40 tabular-nums shrink-0">
+                  {step.date}
+                </span>
+              </div>
+              <p className="font-mono text-[9px] leading-relaxed text-on-surface-variant/45 mt-0.5">
+                {step.detail}
+              </p>
               <a
-                key={pr.url}
-                href={pr.url}
+                href={step.proof.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                title={pr.title}
-                className="pointer-events-auto group block py-1.5 px-2 -mx-2 rounded-md hover:bg-primary/[0.06] focus-visible:bg-primary/[0.06] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/30 transition-colors duration-300"
+                className="pointer-events-auto inline-flex items-center gap-1 mt-1 font-mono text-[9px] text-primary/50 hover:text-primary focus-visible:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/30 rounded transition-colors duration-300"
               >
-                <span className="flex items-baseline gap-2">
-                  <span className="font-mono text-[10px] text-primary/60 group-hover:text-primary shrink-0 transition-colors duration-300">
-                    #{pr.number}
-                  </span>
-                  <span className="font-mono text-[10px] text-on-surface/70 group-hover:text-on-surface truncate transition-colors duration-300">
-                    {pr.repo}
-                  </span>
-                  {pr.stars > 0 && (
-                    <span
-                      className="flex items-center gap-0.5 shrink-0 text-on-surface-variant/35"
-                      title={`${pr.repo} has ${pr.stars.toLocaleString()} stars`}
-                    >
-                      <svg
-                        viewBox="0 0 24 24"
-                        className="w-[9px] h-[9px] fill-current shrink-0"
-                        aria-hidden="true"
-                      >
-                        <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
-                      </svg>
-                      <span className="font-mono text-[9px]">
-                        {pr.stars.toLocaleString()}
-                      </span>
-                    </span>
-                  )}
-                  <span className="grow" />
-                  <span
-                    className={`font-mono text-[7px] uppercase tracking-wider px-1.5 py-px rounded shrink-0 border ${
-                      pr.state === "merged"
-                        ? "text-primary/70 border-primary/20 bg-primary/[0.07]"
-                        : "text-on-surface-variant/55 border-outline-variant/20 bg-surface-container-highest/30"
-                    }`}
-                  >
-                    {pr.state === "merged" ? "merged" : "in review"}
-                  </span>
-                </span>
-                <span className="block font-mono text-[9px] text-on-surface-variant/40 truncate mt-0.5">
-                  {pr.title}
+                {step.proof.label}
+                <span className="material-symbols-outlined text-[11px]!" aria-hidden="true">
+                  arrow_outward
                 </span>
               </a>
-            ))}
-          </div>
+            </li>
+          ))}
+        </ol>
 
-          {downstream && (
-            <a
-              href={DOWNSTREAM.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="pointer-events-auto block pt-3 border-t border-outline-variant/8 font-mono text-[9px] leading-relaxed text-on-surface-variant/40 hover:text-on-surface-variant/70 focus-visible:text-on-surface-variant/70 focus-visible:outline-none transition-colors duration-300"
-            >
-              <span className="text-primary/50">#{DOWNSTREAM.pr}</span> {DOWNSTREAM.text}
-            </a>
-          )}
-        </div>
+        <a
+          href="#open-source"
+          className="pointer-events-auto group flex items-center justify-between mt-5 pt-3 border-t border-outline-variant/8 font-mono text-[9px] text-on-surface-variant/45 hover:text-on-surface-variant/80 focus-visible:text-on-surface-variant/80 focus-visible:outline-none transition-colors duration-300"
+        >
+          <span>
+            last 6 months: <span className="text-primary/70">{merged} PRs merged</span> upstream across{" "}
+            {repos} repositories
+          </span>
+          <span className="material-symbols-outlined text-[13px]! group-hover:translate-x-0.5 transition-transform duration-300" aria-hidden="true">
+            arrow_forward
+          </span>
+        </a>
       </motion.div>
 
       {/* Terminal card — one language idiom, rotating every two hours */}

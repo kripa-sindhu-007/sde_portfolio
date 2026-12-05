@@ -1,153 +1,111 @@
 // Server-only by construction: this module is imported from a server component
 // and uses fetch caching that has no meaning in the browser.
-const USER = "kripa-sindhu-007";
 
-export type UpstreamPR = {
-  /** owner/name, e.g. open-feature/go-sdk */
-  repo: string;
-  /** the repository's stars, not this account's — context for the work, nothing more */
-  stars: number;
-  number: number;
-  title: string;
-  url: string;
-  state: "merged" | "review";
+const DAY = 60 * 60 * 24;
+
+export type JourneyStep = {
+  role: string;
+  /** one line on what the step was */
+  detail: string;
+  /** display date, e.g. "7 Sep 2026" */
+  date: string;
+  /** the public record that proves it */
+  proof: { label: string; url: string };
 };
 
-export type UpstreamStats = {
-  /** merged first, then the newest still in review */
-  recent: UpstreamPR[];
-  /** false when GitHub rate-limited us and `recent` is the cached copy below */
+export type Journey = {
+  steps: JourneyStep[];
+  /** false when the approver check could not reach GitHub */
   live: boolean;
 };
 
 /**
- * Fetched on the server and cached for a day.
+ * The OpenFeature path, step by step, each linked to its public record.
  *
- * Unauthenticated GitHub allows 60 requests/hour *per IP*, so anything the hero
- * needs is fetched here rather than in the browser: one set of calls per
- * revalidation regardless of traffic, nothing in the hero's critical path, and no
- * numbers arriving late to shift the layout.
- *
- * `-user:` is the term that makes this mean anything. Without it the search also
- * counts pull requests merged into this account's own repositories, which anyone
- * can do to themselves; with it, every row is work a maintainer elsewhere took.
- *
- * Stars are deliberately per-row rather than a ranked list of repositories. Any
- * ranking the API can express misrepresents: by stars, a one-line addition to
- * standard-schema's ecosystem list (3.6k) outranks four merged fixes in
- * open-feature/go-sdk (249).
+ * The first two steps are settled history, so they are written down rather than
+ * fetched. The approver step is the only one that can still change: it appears
+ * once the nomination PR merges, and not a day before. Until then the card ends
+ * at "Member" — no "nominated" or "pending" label, which would get ahead of the
+ * maintainers' vote.
  */
-const DAY = 60 * 60 * 24;
-
-/** Shown with a "cached" marker, never with the live indicator — see UpstreamCard. */
-const FALLBACK: UpstreamPR[] = [
+const SETTLED: JourneyStep[] = [
   {
-    repo: "open-feature/go-sdk",
-    stars: 249,
-    number: 575,
-    title: "return an empty flag metadata record on evaluate's early returns",
-    url: "https://github.com/open-feature/go-sdk/pull/575",
-    state: "merged",
+    role: "Contributor",
+    detail: "first pull request merged into go-sdk",
+    date: "7 Sep 2026",
+    proof: {
+      label: "go-sdk #573",
+      url: "https://github.com/open-feature/go-sdk/pull/573",
+    },
   },
   {
-    repo: "open-feature/go-sdk",
-    stars: 249,
-    number: 574,
-    title: "resolve disabled flags without an error",
-    url: "https://github.com/open-feature/go-sdk/pull/574",
-    state: "merged",
-  },
-  {
-    repo: "open-feature/go-sdk",
-    stars: 249,
-    number: 566,
-    title: "return default value from ObjectValueDetails on abnormal execution",
-    url: "https://github.com/open-feature/go-sdk/pull/566",
-    state: "merged",
-  },
-  {
-    repo: "go-git/go-git",
-    stars: 7710,
-    number: 2373,
-    title: "keep locally held shallow boundaries reachable",
-    url: "https://github.com/go-git/go-git/pull/2373",
-    state: "review",
+    role: "Member",
+    detail: "joined the OpenFeature GitHub organisation",
+    date: "25 Sep 2026",
+    proof: {
+      label: "community #579",
+      url: "https://github.com/open-feature/community/pull/579",
+    },
   },
 ];
 
-type SearchItem = {
-  number: number;
-  title: string;
-  html_url: string;
-  repository_url: string;
-};
+const APPROVER_PR = { repo: "open-feature/community", number: 592 };
 
-async function search(state: "merged" | "open"): Promise<SearchItem[] | null> {
-  const q = `author:${USER}+type:pr+is:${state}+-user:${USER}`;
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+/** ISO timestamp to "4 Dec 2026", in UTC so server and build agree. */
+function displayDate(iso: string): string {
+  const d = new Date(iso);
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
+/**
+ * One unauthenticated call per day, well inside the 60/hour limit. If GitHub
+ * refuses, the step is left out: a failed check must never promote anyone.
+ */
+async function approverMergedAt(): Promise<{
+  mergedAt: string | null;
+  ok: boolean;
+}> {
   try {
     const res = await fetch(
-      `https://api.github.com/search/issues?q=${q}&sort=created&order=desc&per_page=30`,
+      `https://api.github.com/repos/${APPROVER_PR.repo}/pulls/${APPROVER_PR.number}`,
       { next: { revalidate: DAY } },
     );
-    if (!res.ok) return null;
-    return ((await res.json()) as { items: SearchItem[] }).items;
+    if (!res.ok) return { mergedAt: null, ok: false };
+    const pr = (await res.json()) as { merged_at: string | null };
+    return { mergedAt: pr.merged_at, ok: true };
   } catch {
-    return null;
+    return { mergedAt: null, ok: false };
   }
 }
 
-async function starsFor(repo: string): Promise<number> {
-  try {
-    const res = await fetch(`https://api.github.com/repos/${repo}`, {
-      next: { revalidate: DAY },
+export async function getJourney(): Promise<Journey> {
+  const { mergedAt, ok } = await approverMergedAt();
+  const steps = [...SETTLED];
+  if (mergedAt) {
+    steps.push({
+      role: "Approver",
+      detail: "reviews and approves pull requests to go-sdk",
+      date: displayDate(mergedAt),
+      proof: {
+        label: `community #${APPROVER_PR.number}`,
+        url: `https://github.com/${APPROVER_PR.repo}/pull/${APPROVER_PR.number}`,
+      },
     });
-    if (!res.ok) return 0;
-    return ((await res.json()) as { stargazers_count: number }).stargazers_count ?? 0;
-  } catch {
-    return 0;
   }
-}
-
-/** repository_url is an API url; the owner/name pair is its last two segments */
-function repoOf(repositoryUrl: string): string {
-  return repositoryUrl.split("/").slice(-2).join("/");
-}
-
-/** Conventional-commit prefixes carry no meaning outside the repo they came from. */
-function stripPrefix(title: string): string {
-  return title
-    .replace(/^(fix|feat|docs|chore|refactor|test)(\([^)]*\))?:\s*/, "")
-    .replace(/\.?\s*Fixes #\d+\.?$/i, "");
-}
-
-export async function getUpstreamStats(): Promise<UpstreamStats> {
-  const [merged, open] = await Promise.all([search("merged"), search("open")]);
-
-  if (!merged?.length) return { recent: FALLBACK, live: false };
-
-  // Merged work leads; one in-review row shows the pipeline is still moving.
-  const picked = [
-    ...merged.slice(0, 3).map((i) => ({ item: i, state: "merged" as const })),
-    ...(open ?? []).slice(0, 1).map((i) => ({ item: i, state: "review" as const })),
-  ];
-
-  const repos = [...new Set(picked.map((p) => repoOf(p.item.repository_url)))];
-  const stars = new Map(
-    await Promise.all(repos.map(async (r) => [r, await starsFor(r)] as const)),
-  );
-
-  return {
-    recent: picked.map(({ item, state }) => {
-      const repo = repoOf(item.repository_url);
-      return {
-        repo,
-        stars: stars.get(repo) ?? 0,
-        number: item.number,
-        title: stripPrefix(item.title),
-        url: item.html_url,
-        state,
-      };
-    }),
-    live: true,
-  };
+  return { steps, live: ok };
 }

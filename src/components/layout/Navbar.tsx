@@ -10,6 +10,9 @@ import { RESUME_URL } from "@/lib/resume";
 // array against each section's offsetTop, so the two must stay in step.
 const navLinks = [
   { label: "Projects", href: "#projects", icon: "folder_special" },
+  // Short on purpose: every other label is one word, and "Open Source" wraps
+  // to two lines in the desktop pill (no room for nowrap at the lg breakpoint).
+  { label: "OSS", href: "#open-source", icon: "hub" },
   { label: "Writing", href: "#writing", icon: "article" },
   { label: "Experience", href: "#experience", icon: "work_history" },
   { label: "Publications", href: "#publications", icon: "menu_book" },
@@ -18,14 +21,17 @@ const navLinks = [
   { label: "Contact", href: "#contact", icon: "mail" },
 ];
 
+/**
+ * Kripa's local time, not the visitor's: the label names where he is, so the
+ * clock has to be in that zone too. Patna has no IANA zone of its own; it is IST.
+ */
+const CLOCK_ZONE = "Asia/Kolkata";
+const CLOCK_CITY = "Patna";
+
 function LiveClock() {
   const [time, setTime] = useState("");
-  const [tz, setTz] = useState("");
 
   useEffect(() => {
-    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    setTz(zone.split("/").pop()?.replace(/_/g, " ") ?? zone);
-
     const update = () => {
       const now = new Date();
       setTime(
@@ -34,7 +40,8 @@ function LiveClock() {
           minute: "2-digit",
           second: "2-digit",
           hour12: false,
-        })
+          timeZone: CLOCK_ZONE,
+        }),
       );
     };
     update();
@@ -44,7 +51,7 @@ function LiveClock() {
 
   return (
     <span className="font-mono text-[10px] tracking-[0.05em] text-on-surface-variant/60 tabular-nums">
-      {time} <span className="text-on-surface-variant/35">{tz}</span>
+      {time} <span className="text-on-surface-variant/35">{CLOCK_CITY}</span>
     </span>
   );
 }
@@ -78,9 +85,14 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    handleScroll();
+    // First read on the next frame, as a callback like the scroll events:
+    // a page reloaded mid-scroll still gets the right active link.
+    const frame = requestAnimationFrame(handleScroll);
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", handleScroll);
+    };
   }, [handleScroll]);
 
   /* ── Lock body scroll when mobile menu is open ── */
@@ -105,7 +117,14 @@ export default function Navbar() {
       >
         <div className="flex justify-between items-center px-5 md:px-8 h-16 w-full max-w-[1800px] mx-auto">
           {/* ── Left: Logo ── */}
-          <a href="#" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="group flex items-center gap-2.5 shrink-0 cursor-pointer">
+          <a
+            href="#"
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            className="group flex items-center gap-2.5 shrink-0 cursor-pointer"
+          >
             <div className="relative w-7 h-7 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center group-hover:bg-primary/15 group-hover:border-primary/30 transition-all duration-300">
               <span className="font-display text-[11px] font-black text-primary tracking-tighter">
                 KS
@@ -353,7 +372,9 @@ export default function Navbar() {
                   <span className="font-mono text-[10px] text-on-surface-variant/20 w-6 tabular-nums">
                     /
                   </span>
-                  <span className="material-symbols-outlined text-[18px]">article</span>
+                  <span className="material-symbols-outlined text-[18px]">
+                    article
+                  </span>
                   <span className="font-headline text-lg">Writing</span>
                 </Link>
               </motion.div>
