@@ -15,6 +15,10 @@ const pc = (pct: number) =>
    rather than an inline box-shadow so the ring can thin out on small squares. */
 /** repositories listed under "Merged into" before the rest fold into "+n more" */
 const REPO_ROWS = 5;
+/* One shade per listed repo in the share bar, strongest first; the folded
+   "+n more" repos share the faintest. */
+const SHARE_FILL = [pc(100), pc(68), pc(46), pc(32), pc(22)];
+const MORE_FILL = pc(12);
 
 const LIT =
   "ring-1 lg:ring-[1.5px] ring-on-surface/75 shadow-[0_0_10px_color-mix(in_srgb,var(--color-primary)_60%,transparent)]";
@@ -237,7 +241,8 @@ export default function OpenSource({ activity }: { activity: OssActivity }) {
     activity;
   const topRepos = mergedByRepo.slice(0, REPO_ROWS);
   const moreRepos = mergedByRepo.length - topRepos.length;
-  const topCount = topRepos[0]?.count || 1;
+  const repoTotal = mergedByRepo.reduce((n, r) => n + r.count, 0) || 1;
+  const moreCount = mergedByRepo.slice(REPO_ROWS).reduce((n, r) => n + r.count, 0);
   const upstreamDays = weeks.flat().filter((c) => c.events.length > 0).length;
 
   const statTiles = [
@@ -369,6 +374,29 @@ export default function OpenSource({ activity }: { activity: OssActivity }) {
                 <p className="font-mono text-[9px] text-on-surface-variant/40 uppercase tracking-wider mb-3">
                   Merged into
                 </p>
+                {/* One full-width bar split by share. Per-repo bars scaled to
+                    the largest repo left the 1s and 2s as specks beside one long
+                    bar; a share bar always fills the line and still shows every
+                    repo. Each row's swatch matches its segment. */}
+                <div className="flex h-2 gap-[2px] rounded-full overflow-hidden mb-4">
+                  {topRepos.map((r, i) => (
+                    <motion.span
+                      key={r.repo}
+                      initial={{ scaleX: 0 }}
+                      whileInView={{ scaleX: 1 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: 0.5 + i * 0.08, duration: 0.7, ease }}
+                      className="block h-full origin-left"
+                      style={{ flexGrow: r.count, flexBasis: 0, background: SHARE_FILL[i] }}
+                    />
+                  ))}
+                  {moreCount > 0 && (
+                    <span
+                      className="block h-full"
+                      style={{ flexGrow: moreCount, flexBasis: 0, background: MORE_FILL }}
+                    />
+                  )}
+                </div>
                 <ul className="flex-1 flex flex-col justify-between gap-2">
                   {topRepos.map((r, i) => {
                     const [owner, name] = r.repo.split("/");
@@ -376,31 +404,21 @@ export default function OpenSource({ activity }: { activity: OssActivity }) {
                       <li
                         key={r.repo}
                         title={`${r.repo}: ${r.count} merged`}
-                        className="grid grid-cols-[minmax(0,1fr)_minmax(1.5rem,22%)_1.25rem] items-center gap-3 font-mono text-[10px] leading-[14px]"
+                        className="grid grid-cols-[0.5rem_minmax(0,1fr)_auto] items-center gap-2.5 font-mono text-[10px] leading-[14px]"
                       >
+                        <span
+                          className="h-2 w-2 rounded-[2px]"
+                          style={{ background: SHARE_FILL[i] }}
+                        />
                         <span className="truncate text-on-surface-variant/40">
                           {owner}/
                           <span className="text-on-surface/80">{name}</span>
                         </span>
-                        <span className="h-1 rounded-full bg-on-surface/[0.05] overflow-hidden">
-                          <motion.span
-                            initial={{ scaleX: 0 }}
-                            whileInView={{ scaleX: 1 }}
-                            viewport={{ once: true }}
-                            transition={{
-                              delay: 0.5 + i * 0.08,
-                              duration: 0.9,
-                              ease,
-                            }}
-                            className="block h-full rounded-full origin-left"
-                            style={{
-                              width: `${(r.count / topCount) * 100}%`,
-                              background: pc(85 - i * 12),
-                            }}
-                          />
-                        </span>
                         <span className="text-right tabular-nums text-on-surface-variant/60">
                           {r.count}
+                          <span className="ml-2 inline-block w-7 text-on-surface-variant/30">
+                            {Math.round((r.count / repoTotal) * 100)}%
+                          </span>
                         </span>
                       </li>
                     );

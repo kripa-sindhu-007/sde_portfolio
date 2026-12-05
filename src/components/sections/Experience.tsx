@@ -82,7 +82,9 @@ function TimelineNode({
             ease: [0.22, 1, 0.36, 1],
           }}
           data-uptime-dot=""
-          onClick={isActive && uptime ? () => setShowUptime((v) => !v) : undefined}
+          onClick={
+            isActive && uptime ? () => setShowUptime((v) => !v) : undefined
+          }
           className={`relative z-10 w-3 h-3 rounded-full shrink-0 ${
             isActive
               ? "bg-green-400 shadow-[0_0_12px_rgba(74,222,128,0.4)] cursor-pointer"
@@ -144,9 +146,7 @@ function TimelineNode({
       {/* ── Terminal Process Card ── */}
       <motion.div
         initial={{ opacity: 0, x: -30, filter: "blur(8px)" }}
-        animate={
-          isInView ? { opacity: 1, x: 0, filter: "blur(0px)" } : {}
-        }
+        animate={isInView ? { opacity: 1, x: 0, filter: "blur(0px)" } : {}}
         transition={{
           delay: 0.3 + index * 0.1,
           duration: 0.7,
@@ -255,10 +255,40 @@ function TimelineNode({
             {exp.company}
           </p>
 
+          {/* Promotion track: earlier titles lead to the current one */}
+          {exp.progression && exp.progression.length > 1 && (
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 -mt-2 mb-4 relative z-10 font-mono text-[10px] tracking-wider">
+              {exp.progression.map((step, i) => {
+                const current = i === exp.progression!.length - 1;
+                return (
+                  <span key={step.title} className="flex items-center gap-2">
+                    {i > 0 && (
+                      <span className="material-symbols-outlined text-[12px] text-on-surface-variant/30">
+                        arrow_forward
+                      </span>
+                    )}
+                    <span
+                      className={`px-2 py-0.5 rounded-md border ${
+                        current
+                          ? "border-primary/25 bg-primary/8 text-primary/80"
+                          : "border-outline-variant/10 text-on-surface-variant/45"
+                      }`}
+                    >
+                      {step.title}
+                      <span className="ml-1.5 opacity-60">{step.date}</span>
+                    </span>
+                  </span>
+                );
+              })}
+            </div>
+          )}
+
           {/* Description */}
-          <p className="font-body text-sm text-on-surface-variant/50 leading-relaxed mb-5 relative z-10">
-            {exp.description}
-          </p>
+          {exp.description && (
+            <p className="font-body text-sm text-on-surface-variant/50 leading-relaxed mb-5 relative z-10">
+              {exp.description}
+            </p>
+          )}
 
           {/* ── Log Output Block ── */}
           <div className="relative bg-surface-container-lowest/50 rounded-lg border border-outline-variant/6 overflow-hidden mb-5">
@@ -298,24 +328,26 @@ function TimelineNode({
           </div>
 
           {/* ── Tech Stack Footer ── */}
-          <div className="relative z-10">
-            <div className="flex items-center gap-3 mb-3">
-              <span className="font-mono text-[9px] text-on-surface-variant/25 uppercase tracking-[0.15em] shrink-0">
-                Dependencies
-              </span>
-              <div className="h-[1px] flex-1 bg-outline-variant/6" />
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {exp.techStack.map((tech) => (
-                <span
-                  key={tech}
-                  className="px-2.5 py-1 bg-surface-container-highest/30 rounded-md font-mono text-[10px] text-primary/45 uppercase tracking-wider border border-outline-variant/5 group-hover:text-primary/65 group-hover:border-primary/10 transition-colors duration-300"
-                >
-                  {tech}
+          {exp.techStack.length > 0 && (
+            <div className="relative z-10">
+              <div className="flex items-center gap-3 mb-3">
+                <span className="font-mono text-[9px] text-on-surface-variant/25 uppercase tracking-[0.15em] shrink-0">
+                  Dependencies
                 </span>
-              ))}
+                <div className="h-[1px] flex-1 bg-outline-variant/6" />
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {exp.techStack.map((tech) => (
+                  <span
+                    key={tech}
+                    className="px-2.5 py-1 bg-surface-container-highest/30 rounded-md font-mono text-[10px] text-primary/45 uppercase tracking-wider border border-outline-variant/5 group-hover:text-primary/65 group-hover:border-primary/10 transition-colors duration-300"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </motion.div>
     </div>
@@ -348,8 +380,7 @@ export default function Experience() {
             Experience
           </h2>
           <p className="mt-3 text-on-surface-variant/50 font-body text-lg max-w-lg">
-            A chronological log of my journey — education, internships,
-            and the milestones along the way.
+            Where I work, and where I studied.
           </p>
         </motion.div>
 

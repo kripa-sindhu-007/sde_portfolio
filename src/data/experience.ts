@@ -6,7 +6,10 @@ export interface Experience {
   period: string;
   startDate?: string;
   status: "active" | "completed";
-  description: string;
+  /** optional: leave it out when the bullets already say it */
+  description?: string;
+  /** optional: titles held at this company, oldest first, when there was a promotion */
+  progression?: { title: string; date: string }[];
   bullets: string[];
   techStack: string[];
   icon: string;
@@ -15,23 +18,40 @@ export interface Experience {
 export const experiences: Experience[] = [
   {
     id: "beatroute",
-    role: "Software Engineer",
+    role: "Software Engineer (L1)",
     company: "BeatRoute Innovation",
     location: "Gurugram, India",
     period: "May 2025 — Present",
     startDate: "2025-05-01",
     status: "active",
-    description:
-      "Building multi-tenant analytics and AI features for a SaaS platform: the self-serve Report Builder (Angular 20 UI plus a Cube.js semantic layer) and a React AI copilot.",
-    bullets: [
-      "Own the self-serve Report Builder end to end: the Angular 20 UI and the Cube.js semantic layer behind it",
-      "Model and extend a 73-cube Cube.js semantic layer over a dbt-built multi-tenant PostgreSQL warehouse",
-      "Profiled client-side aggregation: grid-state reads cut from 800,000 to 1 per pass and 100,000-row reports from a tab crash to 2.8 s (optimisation study)",
-      "Shipped the React 19 + WebSocket AI copilot's report-building surface: multi-table artifacts, cancellation and reply recovery",
-      "Hardened multi-tenant analytics correctness and extended a TypeScript/Express + MongoDB Tally ERP sync broker",
-      "Built EU/US multi-region bundles and CI deploys; authored 188 Jasmine/Karma spec files (~1,970 cases)",
+    progression: [
+      { title: "Graduate Engineer Trainee", date: "May 2025" },
+      { title: "Software Engineer (L1)", date: "May 2026" },
     ],
-    techStack: ["Angular", "React", "TypeScript", "Cube.js", "PostgreSQL", "Node.js"],
+    description:
+      "Software engineer on a multi-tenant field-sales SaaS platform, building dbt pipelines, a Cube.js semantic layer and Node.js integration services, alongside the Angular web portal and PWA.",
+    // Backend first. Every bullet is drawn from merge requests I authored in the
+    // company GitLab (checked 2026-12-05); public-safe, no customer names.
+    bullets: [
+      "Built an incremental dbt model on PostgreSQL that pre-aggregates field-visit activity per user, day and customer sub-type, with per-tenant schemas, a batched backfill mode and config-declared indexes",
+      "Added four Cube.js cubes for expense-claim reporting and visit breakdowns by customer attribute, checking their totals against raw PostgreSQL queries before release",
+      "Reworked Cube.js schema versioning so a newly created survey form compiles into its tenant's model in about 30 seconds instead of up to 3 hours, and extended scheduled pre-aggregation refresh to every tenant",
+      "Wrote member descriptions across 54 Cube.js cube files so an LLM text-to-SQL copilot picks the right measures and dimensions",
+      "Fixed data-correctness bugs in a dynamically generated survey-response cube (date parsing, numeric answers as dimensions, set / not-set filters), returned proper 401/503 auth errors, and pinned the Cube and Cube Store images",
+      "Replaced single-field customer suggestions in a Node.js/TypeScript accounting-software integration with strict multi-field matching scoped to the distributor, recording whether each mapping was suggested or manual",
+      "Changed invoice syncing to reprocess only the affected customers and items instead of resetting whole collections, and added a per-company invoice backup window covered by Jest tests",
+      "On the frontend, added a per-session request queue for report-builder dashboard cards so heavy dashboards stop overloading the analytics backend",
+    ],
+    techStack: [
+      "dbt",
+      "PostgreSQL",
+      "Cube.js",
+      "Node.js",
+      "TypeScript",
+      "MongoDB",
+      "Docker",
+      "Angular",
+    ],
     icon: "work",
   },
   {
@@ -41,15 +61,14 @@ export const experiences: Experience[] = [
     location: "Assam, India",
     period: "Dec 2021 — Apr 2025",
     status: "completed",
-    description:
-      "Graduated with a focus on systems programming, distributed computing, and full-stack development. Published research in Springer Nature.",
     bullets: [
-      "GATE CSE 2024 & 2025 — top 5% nationwide, strong CS fundamentals",
-      "LeetCode Knight rank with 1000+ problems solved, peak rating 1914",
-      "Co-authored EV-GREEN paper published in Computing (Springer Nature), Vol. 108",
-      "Built distributed systems and full-stack projects with Go, Next.js, Redis, and Docker",
+      "Qualified GATE (Computer Science) in 2024 and 2025",
+      "Knight on LeetCode (contest rating 1850+); 1,000+ DSA problems solved",
+      "Co-authored EV-GREEN, a MILP + graph-heuristic framework for electric-vehicle eco-routing, in Computing (Springer Nature), Vol. 108, 2026",
     ],
-    techStack: ["Go", "Python", "TypeScript", "PostgreSQL", "Redis", "Docker"],
+    // Left empty on purpose: the Go/Redis/Docker projects date from 2026,
+    // after graduation, so listing them here would misdate them.
+    techStack: [],
     icon: "school",
   },
 ];
