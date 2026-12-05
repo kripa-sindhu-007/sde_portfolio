@@ -44,9 +44,11 @@ export default function BootScreen() {
     // Skip entirely for returning visitors within the session.
     try {
       if (sessionStorage.getItem(SESSION_KEY) === "1") {
-        setVisible(false);
+        // Hidden on the first frame: the boot screen is already in the
+        // server HTML, so this adds no flash.
+        const frame = requestAnimationFrame(() => setVisible(false));
         document.body.style.overflow = "";
-        return;
+        return () => cancelAnimationFrame(frame);
       }
       sessionStorage.setItem(SESSION_KEY, "1");
     } catch {
@@ -98,10 +100,10 @@ export default function BootScreen() {
 
   // Respect reduced motion
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setVisible(false);
-      document.body.style.overflow = "";
-    }
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const frame = requestAnimationFrame(() => setVisible(false));
+    document.body.style.overflow = "";
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   return (

@@ -74,7 +74,7 @@ function SkillChip({ item }: { item: SkillItem }) {
         <Icon className="w-4 h-4 text-primary/50 shrink-0" />
       ) : (
         <span className="font-mono text-[10px] text-primary/30 select-none">
-          //
+          {"//"}
         </span>
       )}
       <span className="font-label text-sm text-on-surface-variant/70 tracking-wide whitespace-nowrap">

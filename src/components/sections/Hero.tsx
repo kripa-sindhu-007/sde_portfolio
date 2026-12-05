@@ -38,15 +38,6 @@ const heroTitle = {
   },
 } as const;
 
-const fadeIn = {
-  hidden: { opacity: 0, scale: 0.95 },
-  show: {
-    opacity: 1,
-    scale: 1,
-    transition: { duration: 1.2, ease: [0.22, 1, 0.36, 1] as const },
-  },
-} as const;
-
 
 export default function Hero({
   journey,

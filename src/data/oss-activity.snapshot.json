@@ -138,7 +138,7 @@
     },
     {
       "number": 2385,
-      "title": "git: repository, Publish the new pack before deleting loose objects. \u2026",
+      "title": "git: repository, Publish the new pack before deleting loose objects. …",
       "html_url": "https://github.com/go-git/go-git/pull/2385",
       "repository_url": "https://api.github.com/repos/go-git/go-git",
       "state": "closed",

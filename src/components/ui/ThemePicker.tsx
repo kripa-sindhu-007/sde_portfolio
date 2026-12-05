@@ -131,13 +131,15 @@ export default function ThemePicker() {
   const [hex, setHex] = useState(DEFAULT_HEX);
   const wrapRef = useRef<HTMLDivElement>(null);
 
-  // Load saved theme on mount
+  // Load saved theme on mount. The palette goes on the page at once; the
+  // picker's own swatch catches up on the next frame.
   useEffect(() => {
     try {
       const saved = localStorage.getItem("theme-primary");
       if (saved && /^#[0-9a-fA-F]{6}$/.test(saved)) {
-        setHex(saved);
         applyPalette(derivePalette(saved));
+        const frame = requestAnimationFrame(() => setHex(saved));
+        return () => cancelAnimationFrame(frame);
       }
     } catch {
       /* noop */

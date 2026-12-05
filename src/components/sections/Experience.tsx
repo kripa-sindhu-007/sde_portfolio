@@ -9,9 +9,15 @@ function useUptime(startDate?: string) {
   const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
-    setNow(new Date());
-    const id = setInterval(() => setNow(new Date()), 60_000);
-    return () => clearInterval(id);
+    // `now` starts null so the server render and hydration agree; the first
+    // reading lands on the next frame, then once a minute.
+    const tick = () => setNow(new Date());
+    const frame = requestAnimationFrame(tick);
+    const id = setInterval(tick, 60_000);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearInterval(id);
+    };
   }, []);
 
   return useMemo(() => {

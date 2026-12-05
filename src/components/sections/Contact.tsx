@@ -138,7 +138,7 @@ export default function Contact() {
                 ENGINEER_ATELIER
               </span>
               <span className="font-mono text-[10px] text-on-surface-variant/25">
-                //
+                {"//"}
               </span>
               <span className="font-mono text-[10px] text-on-surface-variant/25 tracking-wider">
                 v2.0.4

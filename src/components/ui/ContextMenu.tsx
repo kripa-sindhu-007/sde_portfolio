@@ -111,7 +111,7 @@ export default function ContextMenu() {
 
           {/* Menu items */}
           <div className="py-1.5">
-            {items.map((item, i) => (
+            {items.map((item) => (
               <button
                 key={item.label}
                 onClick={(e) => {
