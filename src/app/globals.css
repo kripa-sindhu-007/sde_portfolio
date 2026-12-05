@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
-@theme inline {
+/* Colours are a plain @theme, so utilities compile to var(--color-*) and
+   follow the ThemePicker, which rewrites these variables on <html> at
+   runtime. Under @theme inline, Tailwind copied the literal values into
+   every utility and only hand-written CSS changed colour. */
+@theme {
   --color-background: #131314;
   --color-surface-dim: #131314;
   --color-surface: #131314;
@@ -49,7 +53,11 @@
   --color-on-error-container: #ffdad6;
 
   --color-surface-tint: #adc6ff;
+}
 
+/* Fonts stay inline, as before: they point at next/font's variables (set by
+   classes on <html>) and nothing changes them at runtime. */
+@theme inline {
   --font-display: var(--font-syne), "Syne", sans-serif;
   --font-headline: var(--font-outfit), "Outfit", sans-serif;
   --font-body: var(--font-outfit), "Outfit", sans-serif;
