@@ -54,8 +54,8 @@ export type OssActivity = {
   /** WEEKS columns of 7 days, Sunday first, oldest column first */
   weeks: DayCell[][];
   stats: { merged: number; reviewed: number; issues: number; repos: number };
-  /** authored pull requests per organisation, largest first */
-  orgs: { org: string; count: number }[];
+  /** merged pull requests per repository, largest first */
+  mergedByRepo: { repo: string; count: number }[];
   /** merged work, newest first */
   merged: OssPR[];
   /** still open, newest first */
@@ -255,11 +255,9 @@ function build(
     .map(toPR)
     .sort(byDateDesc);
 
-  const orgCounts = new Map<string, number>();
-  for (const pr of authored) {
-    const org = repoOf(pr.repository_url).split("/")[0];
-    orgCounts.set(org, (orgCounts.get(org) ?? 0) + 1);
-  }
+  const repoCounts = new Map<string, number>();
+  for (const pr of merged)
+    repoCounts.set(pr.repo, (repoCounts.get(pr.repo) ?? 0) + 1);
 
   const repos = new Set(
     [...authored, ...reviewed, ...issues].map((i) => repoOf(i.repository_url)),
@@ -273,9 +271,9 @@ function build(
       issues: issues.length,
       repos: repos.size,
     },
-    orgs: [...orgCounts]
-      .map(([org, count]) => ({ org, count }))
-      .sort((a, b) => b.count - a.count),
+    mergedByRepo: [...repoCounts]
+      .map(([repo, count]) => ({ repo, count }))
+      .sort((a, b) => b.count - a.count || a.repo.localeCompare(b.repo)),
     merged,
     inReview,
     live,

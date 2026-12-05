@@ -13,6 +13,9 @@ const pc = (pct: number) =>
 /* Open-source days are "lit": a bright ring plus a glow in the accent colour.
    No new hue, so it follows the ThemePicker like everything else. Classes
    rather than an inline box-shadow so the ring can thin out on small squares. */
+/** repositories listed under "Merged into" before the rest fold into "+n more" */
+const REPO_ROWS = 5;
+
 const LIT =
   "ring-1 lg:ring-[1.5px] ring-on-surface/75 shadow-[0_0_10px_color-mix(in_srgb,var(--color-primary)_60%,transparent)]";
 const EMPTY_FILL =
@@ -230,9 +233,11 @@ function PRRow({ pr }: { pr: OssPR }) {
  */
 export default function OpenSource({ activity }: { activity: OssActivity }) {
   const [focused, setFocused] = useState<DayCell | null>(null);
-  const { stats, orgs, merged, inReview, weeks, live, calendarLive, totalContributions } =
+  const { stats, mergedByRepo, merged, inReview, weeks, live, calendarLive, totalContributions } =
     activity;
-  const orgTotal = orgs.reduce((n, o) => n + o.count, 0) || 1;
+  const topRepos = mergedByRepo.slice(0, REPO_ROWS);
+  const moreRepos = mergedByRepo.length - topRepos.length;
+  const topCount = topRepos[0]?.count || 1;
   const upstreamDays = weeks.flat().filter((c) => c.events.length > 0).length;
 
   const statTiles = [
@@ -246,7 +251,7 @@ export default function OpenSource({ activity }: { activity: OssActivity }) {
     <section id="open-source" className="relative py-24 overflow-hidden">
       {/* Decorative elements */}
       <div className="absolute top-[15%] left-[-8%] w-[500px] h-[500px] bg-primary/[0.025] blur-[160px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-[5%] right-[-6%] w-[400px] h-[400px] bg-tertiary/[0.02] blur-[120px] rounded-full pointer-events-none" />
+      <div className="absolute bottom-[5%] right-[-6%] w-[400px] h-[400px] bg-primary/[0.02] blur-[120px] rounded-full pointer-events-none" />
 
       <div className="px-6 md:px-16 lg:px-24">
         {/* Section header */}
@@ -279,7 +284,7 @@ export default function OpenSource({ activity }: { activity: OssActivity }) {
           <motion.div
             {...reveal}
             transition={{ delay: 0.1, duration: 0.7, ease }}
-            className="md:col-span-12 lg:col-span-8 relative bg-surface-container-low/50 backdrop-blur-xl rounded-xl border border-outline-variant/8 overflow-hidden hover:border-primary/20 transition-colors duration-300"
+            className="md:col-span-12 xl:col-span-8 relative bg-surface-container-low/50 backdrop-blur-xl rounded-xl border border-outline-variant/8 overflow-hidden hover:border-primary/20 transition-colors duration-300"
           >
             <div className="h-[2px] bg-gradient-to-r from-primary/40 via-primary/10 to-transparent" />
             <div className="p-6 md:p-7">
@@ -337,11 +342,11 @@ export default function OpenSource({ activity }: { activity: OssActivity }) {
           <motion.div
             {...reveal}
             transition={{ delay: 0.2, duration: 0.7, ease }}
-            className="md:col-span-12 lg:col-span-4 relative bg-surface-container-low/50 backdrop-blur-xl rounded-xl border border-outline-variant/8 overflow-hidden hover:border-tertiary/20 transition-colors duration-300"
+            className="md:col-span-12 xl:col-span-4 relative bg-surface-container-low/50 backdrop-blur-xl rounded-xl border border-outline-variant/8 overflow-hidden hover:border-primary/20 transition-colors duration-300"
           >
-            <div className="h-[2px] bg-gradient-to-r from-tertiary/40 via-tertiary/10 to-transparent" />
+            <div className="h-[2px] bg-gradient-to-r from-primary/30 via-primary/8 to-transparent" />
             <div className="p-6 md:p-7 h-full flex flex-col">
-              <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-2 gap-x-4 gap-y-5">
+              <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-2 gap-x-4 gap-y-5">
                 {statTiles.map((s, i) => (
                   <div key={s.label}>
                     <span
@@ -358,47 +363,54 @@ export default function OpenSource({ activity }: { activity: OssActivity }) {
                 ))}
               </div>
 
-              <div className="mt-6 lg:mt-auto pt-5 border-t border-outline-variant/8">
-                <p className="font-mono text-[9px] text-on-surface-variant/40 uppercase tracking-wider mb-2.5">
-                  PRs by organisation
+              {/* Fills the rest of the card: on desktop the heatmap sets the
+                  row height, and the rows spread to meet it. */}
+              <div className="mt-5 pt-4 border-t border-outline-variant/8 flex-1 flex flex-col">
+                <p className="font-mono text-[9px] text-on-surface-variant/40 uppercase tracking-wider mb-3">
+                  Merged into
                 </p>
-                <div className="flex gap-1 h-1.5">
-                  {orgs.map((o, i) => (
-                    <motion.div
-                      key={o.org}
-                      initial={{ scaleX: 0 }}
-                      whileInView={{ scaleX: 1 }}
-                      viewport={{ once: true }}
-                      transition={{
-                        delay: 0.6 + i * 0.08,
-                        duration: 0.9,
-                        ease,
-                      }}
-                      className="h-full rounded-full origin-left"
-                      style={{
-                        width: `${(o.count / orgTotal) * 100}%`,
-                        background: pc(85 - i * 20),
-                      }}
-                      title={`${o.org}: ${o.count}`}
-                    />
-                  ))}
-                </div>
-                <div className="flex flex-wrap gap-x-3 gap-y-1.5 mt-2.5">
-                  {orgs.map((o, i) => (
-                    <div key={o.org} className="flex items-center gap-1.5">
-                      <span
-                        className="w-1.5 h-1.5 rounded-full"
-                        style={{ background: pc(85 - i * 20) }}
-                      />
-                      <span className="font-mono text-[9px] text-on-surface-variant/50 tracking-wide">
-                        {o.org}{" "}
-                        <span className="text-on-surface-variant/30">
-                          {o.count}
+                <ul className="flex-1 flex flex-col justify-between gap-2">
+                  {topRepos.map((r, i) => {
+                    const [owner, name] = r.repo.split("/");
+                    return (
+                      <li
+                        key={r.repo}
+                        title={`${r.repo}: ${r.count} merged`}
+                        className="grid grid-cols-[minmax(0,1fr)_minmax(1.5rem,22%)_1.25rem] items-center gap-3 font-mono text-[10px] leading-[14px]"
+                      >
+                        <span className="truncate text-on-surface-variant/40">
+                          {owner}/
+                          <span className="text-on-surface/80">{name}</span>
                         </span>
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                        <span className="h-1 rounded-full bg-on-surface/[0.05] overflow-hidden">
+                          <motion.span
+                            initial={{ scaleX: 0 }}
+                            whileInView={{ scaleX: 1 }}
+                            viewport={{ once: true }}
+                            transition={{
+                              delay: 0.5 + i * 0.08,
+                              duration: 0.9,
+                              ease,
+                            }}
+                            className="block h-full rounded-full origin-left"
+                            style={{
+                              width: `${(r.count / topCount) * 100}%`,
+                              background: pc(85 - i * 12),
+                            }}
+                          />
+                        </span>
+                        <span className="text-right tabular-nums text-on-surface-variant/60">
+                          {r.count}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {moreRepos > 0 && (
+                  <p className="mt-3 font-mono text-[9px] text-on-surface-variant/35">
+                    +{moreRepos} more
+                  </p>
+                )}
               </div>
             </div>
           </motion.div>
