@@ -3,9 +3,7 @@ import {
   AbsoluteFill,
   Sequence,
   useCurrentFrame,
-  useVideoConfig,
   interpolate,
-  spring,
   Easing,
 } from "remotion";
 
@@ -64,7 +62,6 @@ function fadeOut(frame: number, start: number, dur = 12) {
 /* ── Scene 1: Boot Sequence (0-4s, frames 0-120) ── */
 const BootScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
 
   const lines = [
     { text: "[kernel]  initializing system...", delay: 10 },
@@ -215,7 +212,6 @@ const BootScene: React.FC = () => {
 /* ── Scene 2: Hero Intro (4-10s, frames 120-300) ── */
 const HeroScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
 
   const exitOpacity = fadeOut(frame, 160, 15);
 

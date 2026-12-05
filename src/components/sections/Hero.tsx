@@ -1,8 +1,8 @@
 "use client";
 
 import { motion } from "motion/react";
-import UpstreamCard from "@/components/ui/UpstreamCard";
-import type { UpstreamStats } from "@/lib/github";
+import HeroCards from "@/components/ui/HeroCards";
+import type { Journey } from "@/lib/github";
 import { RESUME_UPDATED, RESUME_URL } from "@/lib/resume";
 
 const stagger = {
@@ -38,17 +38,16 @@ const heroTitle = {
   },
 } as const;
 
-const fadeIn = {
-  hidden: { opacity: 0, scale: 0.95 },
-  show: {
-    opacity: 1,
-    scale: 1,
-    transition: { duration: 1.2, ease: [0.22, 1, 0.36, 1] as const },
-  },
-} as const;
 
-
-export default function Hero({ upstream }: { upstream: UpstreamStats }) {
+export default function Hero({
+  journey,
+  merged,
+  repos,
+}: {
+  journey: Journey;
+  merged: number;
+  repos: number;
+}) {
   return (
     <section className="relative min-h-[calc(100vh-4rem)] flex flex-col justify-center items-start px-6 md:px-16 lg:px-24 data-grid-bg scanlines overflow-hidden">
       {/* Ambient glow orbs */}
@@ -213,8 +212,8 @@ export default function Hero({ upstream }: { upstream: UpstreamStats }) {
         </motion.div>
       </motion.div>
 
-      {/* Upstream contributions card */}
-      <UpstreamCard upstream={upstream} />
+      {/* OpenFeature path + rotating terminal snippet */}
+      <HeroCards journey={journey} merged={merged} repos={repos} />
 
       {/* Scroll indicator */}
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 animate-scroll-bounce">

@@ -1,0 +1,418 @@
+{
+  "capturedAt": "2026-12-05",
+  "authored": [
+    {
+      "number": 1131,
+      "title": "fix(flagd): return from in-process Init when Shutdown cancels it",
+      "html_url": "https://github.com/open-feature/go-sdk-contrib/pull/1131",
+      "repository_url": "https://api.github.com/repos/open-feature/go-sdk-contrib",
+      "state": "open",
+      "created_at": "2026-12-05T07:20:13Z",
+      "merged_at": null
+    },
+    {
+      "number": 667,
+      "title": "fix(memprovider): return TYPE_MISMATCH for scalar object evaluations",
+      "html_url": "https://github.com/open-feature/go-sdk/pull/667",
+      "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
+      "state": "open",
+      "created_at": "2026-11-27T10:43:59Z",
+      "merged_at": null
+    },
+    {
+      "number": 658,
+      "title": "docs: note that event handler order is not guaranteed",
+      "html_url": "https://github.com/open-feature/go-sdk/pull/658",
+      "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
+      "state": "closed",
+      "created_at": "2026-11-22T16:13:54Z",
+      "merged_at": "2026-11-26T15:05:33Z"
+    },
+    {
+      "number": 1054,
+      "title": "fix(flagd): start event handling when Init fails",
+      "html_url": "https://github.com/open-feature/go-sdk-contrib/pull/1054",
+      "repository_url": "https://api.github.com/repos/open-feature/go-sdk-contrib",
+      "state": "closed",
+      "created_at": "2026-10-21T02:48:03Z",
+      "merged_at": "2026-10-29T14:12:15Z"
+    },
+    {
+      "number": 2528,
+      "title": "plumbing: transport/http, Bound server-controlled strings in errors. Fixes #2382",
+      "html_url": "https://github.com/go-git/go-git/pull/2528",
+      "repository_url": "https://api.github.com/repos/go-git/go-git",
+      "state": "open",
+      "created_at": "2026-10-19T16:26:40Z",
+      "merged_at": null
+    },
+    {
+      "number": 618,
+      "title": "fix: run handlers added on registration outside the executor lock",
+      "html_url": "https://github.com/open-feature/go-sdk/pull/618",
+      "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
+      "state": "closed",
+      "created_at": "2026-10-13T16:22:12Z",
+      "merged_at": "2026-11-05T12:52:56Z"
+    },
+    {
+      "number": 643,
+      "title": "fix: close other dropdowns when one is opened",
+      "html_url": "https://github.com/argoproj/argo-ui/pull/643",
+      "repository_url": "https://api.github.com/repos/argoproj/argo-ui",
+      "state": "open",
+      "created_at": "2026-10-11T12:17:06Z",
+      "merged_at": null
+    },
+    {
+      "number": 613,
+      "title": "feat(memprovider): add a TrackingEvents accessor for recorded events",
+      "html_url": "https://github.com/open-feature/go-sdk/pull/613",
+      "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
+      "state": "closed",
+      "created_at": "2026-10-08T15:18:00Z",
+      "merged_at": "2026-10-10T17:36:18Z"
+    },
+    {
+      "number": 604,
+      "title": "fix(multi): clean up a failed init in Shutdown, not Init",
+      "html_url": "https://github.com/open-feature/go-sdk/pull/604",
+      "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
+      "state": "closed",
+      "created_at": "2026-09-25T04:39:03Z",
+      "merged_at": "2026-10-12T17:38:40Z"
+    },
+    {
+      "number": 579,
+      "title": "chore: add kripa-sindhu-007 to the organization members list",
+      "html_url": "https://github.com/open-feature/community/pull/579",
+      "repository_url": "https://api.github.com/repos/open-feature/community",
+      "state": "closed",
+      "created_at": "2026-09-25T04:16:47Z",
+      "merged_at": "2026-09-25T14:58:02Z"
+    },
+    {
+      "number": 601,
+      "title": "fix: copy flag metadata before returning evaluation details",
+      "html_url": "https://github.com/open-feature/go-sdk/pull/601",
+      "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
+      "state": "closed",
+      "created_at": "2026-09-23T15:25:46Z",
+      "merged_at": "2026-09-23T17:48:54Z"
+    },
+    {
+      "number": 600,
+      "title": "fix: run PROVIDER_ERROR handlers on registration when the provider is FATAL",
+      "html_url": "https://github.com/open-feature/go-sdk/pull/600",
+      "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
+      "state": "closed",
+      "created_at": "2026-09-22T04:32:34Z",
+      "merged_at": "2026-09-30T01:16:52Z"
+    },
+    {
+      "number": 421,
+      "title": "fix: add SANs to the generated TLS server certificate",
+      "html_url": "https://github.com/open-feature/flagd-testbed/pull/421",
+      "repository_url": "https://api.github.com/repos/open-feature/flagd-testbed",
+      "state": "closed",
+      "created_at": "2026-09-21T15:52:23Z",
+      "merged_at": "2026-09-25T12:32:09Z"
+    },
+    {
+      "number": 580,
+      "title": "fix(multi): preserve fatal and not-ready provider states",
+      "html_url": "https://github.com/open-feature/go-sdk/pull/580",
+      "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
+      "state": "closed",
+      "created_at": "2026-09-12T16:26:57Z",
+      "merged_at": "2026-09-16T23:38:26Z"
+    },
+    {
+      "number": 579,
+      "title": "fix(multi): buffer the comparison strategy's not-found channel",
+      "html_url": "https://github.com/open-feature/go-sdk/pull/579",
+      "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
+      "state": "closed",
+      "created_at": "2026-09-12T02:55:57Z",
+      "merged_at": "2026-09-13T00:26:07Z"
+    },
+    {
+      "number": 2385,
+      "title": "git: repository, Publish the new pack before deleting loose objects. …",
+      "html_url": "https://github.com/go-git/go-git/pull/2385",
+      "repository_url": "https://api.github.com/repos/go-git/go-git",
+      "state": "closed",
+      "created_at": "2026-09-11T15:39:54Z",
+      "merged_at": "2026-09-30T21:33:10Z"
+    },
+    {
+      "number": 2373,
+      "title": "git: remote, Stop ancestry walks at shallow boundaries. Fixes #2367",
+      "html_url": "https://github.com/go-git/go-git/pull/2373",
+      "repository_url": "https://api.github.com/repos/go-git/go-git",
+      "state": "open",
+      "created_at": "2026-09-10T16:16:25Z",
+      "merged_at": null
+    },
+    {
+      "number": 429,
+      "title": "fix: replace dead CNCF Slack links",
+      "html_url": "https://github.com/open-feature/spec/pull/429",
+      "repository_url": "https://api.github.com/repos/open-feature/spec",
+      "state": "closed",
+      "created_at": "2026-09-10T15:22:58Z",
+      "merged_at": "2026-09-15T18:31:55Z"
+    },
+    {
+      "number": 428,
+      "title": "fix: an error in an after hook returns the default value",
+      "html_url": "https://github.com/open-feature/spec/pull/428",
+      "repository_url": "https://api.github.com/repos/open-feature/spec",
+      "state": "closed",
+      "created_at": "2026-09-10T02:39:56Z",
+      "merged_at": "2026-09-25T16:32:35Z"
+    },
+    {
+      "number": 578,
+      "title": "fix(multi): stop unchecked type assertions panicking out of flag evaluation",
+      "html_url": "https://github.com/open-feature/go-sdk/pull/578",
+      "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
+      "state": "closed",
+      "created_at": "2026-09-08T16:23:53Z",
+      "merged_at": "2026-09-11T16:21:24Z"
+    },
+    {
+      "number": 575,
+      "title": "fix: return an empty flag metadata record on evaluate's early returns",
+      "html_url": "https://github.com/open-feature/go-sdk/pull/575",
+      "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
+      "state": "closed",
+      "created_at": "2026-09-07T15:50:25Z",
+      "merged_at": "2026-09-10T09:32:55Z"
+    },
+    {
+      "number": 574,
+      "title": "fix: resolve disabled flags without an error",
+      "html_url": "https://github.com/open-feature/go-sdk/pull/574",
+      "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
+      "state": "closed",
+      "created_at": "2026-09-07T15:25:26Z",
+      "merged_at": "2026-09-07T18:14:04Z"
+    },
+    {
+      "number": 573,
+      "title": "fix: copy the caller's map in NewHookHints",
+      "html_url": "https://github.com/open-feature/go-sdk/pull/573",
+      "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
+      "state": "closed",
+      "created_at": "2026-09-07T15:14:09Z",
+      "merged_at": "2026-09-07T17:07:22Z"
+    },
+    {
+      "number": 566,
+      "title": "fix: return default value from ObjectValueDetails on abnormal execution",
+      "html_url": "https://github.com/open-feature/go-sdk/pull/566",
+      "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
+      "state": "closed",
+      "created_at": "2026-09-05T14:49:41Z",
+      "merged_at": "2026-09-10T09:26:28Z"
+    },
+    {
+      "number": 182,
+      "title": "docs: add prahari to the ecosystem list",
+      "html_url": "https://github.com/standard-schema/standard-schema/pull/182",
+      "repository_url": "https://api.github.com/repos/standard-schema/standard-schema",
+      "state": "open",
+      "created_at": "2026-09-02T06:02:11Z",
+      "merged_at": null
+    }
+  ],
+  "reviewed": [
+    {
+      "number": 592,
+      "title": "chore: promote kripa-sindhu-007 as go-sdk approver",
+      "html_url": "https://github.com/open-feature/community/pull/592",
+      "repository_url": "https://api.github.com/repos/open-feature/community",
+      "state": "open",
+      "created_at": "2026-12-04T13:45:21Z",
+      "merged_at": null
+    },
+    {
+      "number": 659,
+      "title": "perf: skip the redundant context copy after before hooks",
+      "html_url": "https://github.com/open-feature/go-sdk/pull/659",
+      "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
+      "state": "closed",
+      "created_at": "2026-11-22T19:09:36Z",
+      "merged_at": "2026-11-29T15:47:21Z"
+    },
+    {
+      "number": 459,
+      "title": "fix: later hooks see the context added by before hooks",
+      "html_url": "https://github.com/open-feature/spec/pull/459",
+      "repository_url": "https://api.github.com/repos/open-feature/spec",
+      "state": "closed",
+      "created_at": "2026-11-21T08:54:29Z",
+      "merged_at": "2026-11-30T13:07:24Z"
+    },
+    {
+      "number": 606,
+      "title": "fix: preserve provider state on configuration changes",
+      "html_url": "https://github.com/open-feature/go-sdk/pull/606",
+      "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
+      "state": "closed",
+      "created_at": "2026-10-05T15:47:47Z",
+      "merged_at": "2026-10-10T17:26:03Z"
+    },
+    {
+      "number": 1008,
+      "title": "chore: enable e2e TLS test and update testbed",
+      "html_url": "https://github.com/open-feature/go-sdk-contrib/pull/1008",
+      "repository_url": "https://api.github.com/repos/open-feature/go-sdk-contrib",
+      "state": "closed",
+      "created_at": "2026-09-25T14:46:34Z",
+      "merged_at": "2026-09-25T16:29:51Z"
+    },
+    {
+      "number": 576,
+      "title": "fix: omit empty feature flag context id",
+      "html_url": "https://github.com/open-feature/go-sdk/pull/576",
+      "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
+      "state": "open",
+      "created_at": "2026-09-07T20:13:55Z",
+      "merged_at": null
+    },
+    {
+      "number": 539,
+      "title": "feat: support updating the in-memory provider's flag set",
+      "html_url": "https://github.com/open-feature/go-sdk/pull/539",
+      "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
+      "state": "closed",
+      "created_at": "2026-09-03T02:02:21Z",
+      "merged_at": "2026-10-03T14:20:11Z"
+    }
+  ],
+  "issues": [
+    {
+      "number": 464,
+      "title": "Clarify: booleans, strings and numbers are not structures",
+      "html_url": "https://github.com/open-feature/spec/issues/464",
+      "repository_url": "https://api.github.com/repos/open-feature/spec",
+      "state": "open",
+      "created_at": "2026-11-29T13:22:41Z",
+      "merged_at": null
+    },
+    {
+      "number": 666,
+      "title": "[BUG] memprovider: ObjectEvaluation returns non-object values instead of TYPE_MISMATCH",
+      "html_url": "https://github.com/open-feature/go-sdk/issues/666",
+      "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
+      "state": "open",
+      "created_at": "2026-11-27T06:51:39Z",
+      "merged_at": null
+    },
+    {
+      "number": 665,
+      "title": "[FEATURE] Run the spec's evaluation_v2 gherkin suite in e2e",
+      "html_url": "https://github.com/open-feature/go-sdk/issues/665",
+      "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
+      "state": "open",
+      "created_at": "2026-11-27T04:41:24Z",
+      "merged_at": null
+    },
+    {
+      "number": 580,
+      "title": "REQUEST: New membership for kripa-sindhu-007",
+      "html_url": "https://github.com/open-feature/community/issues/580",
+      "repository_url": "https://api.github.com/repos/open-feature/community",
+      "state": "closed",
+      "created_at": "2026-09-25T04:21:06Z",
+      "merged_at": null
+    },
+    {
+      "number": 577,
+      "title": "[BUG] multiprovider: a provider error in StrategyComparison is reported as FLAG_NOT_FOUND",
+      "html_url": "https://github.com/open-feature/go-sdk/issues/577",
+      "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
+      "state": "closed",
+      "created_at": "2026-09-08T16:03:05Z",
+      "merged_at": null
+    }
+  ],
+  "calendar": {
+    "2026-07-07": 1,
+    "2026-07-21": 1,
+    "2026-07-22": 1,
+    "2026-07-24": 1,
+    "2026-07-30": 6,
+    "2026-08-11": 4,
+    "2026-08-12": 7,
+    "2026-08-13": 8,
+    "2026-08-15": 6,
+    "2026-08-16": 17,
+    "2026-08-17": 1,
+    "2026-08-18": 3,
+    "2026-08-19": 3,
+    "2026-08-21": 6,
+    "2026-08-22": 14,
+    "2026-08-23": 20,
+    "2026-08-24": 21,
+    "2026-08-30": 6,
+    "2026-08-31": 3,
+    "2026-09-01": 19,
+    "2026-09-02": 11,
+    "2026-09-03": 2,
+    "2026-09-04": 30,
+    "2026-09-05": 15,
+    "2026-09-06": 7,
+    "2026-09-07": 6,
+    "2026-09-08": 11,
+    "2026-09-10": 11,
+    "2026-09-11": 6,
+    "2026-09-12": 4,
+    "2026-09-13": 1,
+    "2026-09-16": 1,
+    "2026-09-17": 12,
+    "2026-09-21": 2,
+    "2026-09-22": 1,
+    "2026-09-23": 3,
+    "2026-09-24": 1,
+    "2026-09-25": 12,
+    "2026-09-26": 3,
+    "2026-09-30": 1,
+    "2026-10-08": 2,
+    "2026-10-09": 7,
+    "2026-10-10": 8,
+    "2026-10-11": 6,
+    "2026-10-12": 1,
+    "2026-10-13": 3,
+    "2026-10-14": 2,
+    "2026-10-15": 3,
+    "2026-10-16": 5,
+    "2026-10-19": 7,
+    "2026-10-20": 1,
+    "2026-10-21": 4,
+    "2026-10-25": 11,
+    "2026-10-26": 13,
+    "2026-10-27": 7,
+    "2026-10-29": 10,
+    "2026-10-30": 9,
+    "2026-11-02": 6,
+    "2026-11-03": 3,
+    "2026-11-04": 3,
+    "2026-11-05": 1,
+    "2026-11-06": 12,
+    "2026-11-07": 1,
+    "2026-11-14": 4,
+    "2026-11-21": 8,
+    "2026-11-22": 1,
+    "2026-11-23": 4,
+    "2026-11-26": 4,
+    "2026-11-27": 5,
+    "2026-11-29": 1,
+    "2026-12-01": 2,
+    "2026-12-03": 5,
+    "2026-12-04": 1,
+    "2026-12-05": 1
+  }
+}

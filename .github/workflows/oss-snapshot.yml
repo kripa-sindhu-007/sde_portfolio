@@ -1,0 +1,48 @@
+# Refreshes the Open Source section's fallback snapshot once a week.
+#
+# The script replaces src/data/oss-activity.snapshot.json whole, so the
+# repository only ever holds the latest snapshot; older ones stay in history.
+# A commit lands only when the data changed, and a failed fetch writes nothing.
+#
+# Needs the repository secret OSS_SNAPSHOT_TOKEN: a fine-grained token with no
+# repository permissions (the same kind as Vercel's GITHUB_TOKEN). The built-in
+# Actions token cannot see private contribution counts, so the calendar total
+# would drift from the one on the profile.
+
+name: OSS snapshot
+
+on:
+  schedule:
+    - cron: "30 3 * * 1" # Mondays, 09:00 IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: oss-snapshot
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Rebuild the snapshot
+        env:
+          GITHUB_TOKEN: ${{ secrets.OSS_SNAPSHOT_TOKEN }}
+        run: node scripts/update-oss-snapshot.mjs
+
+      - name: Commit if the data changed
+        run: |
+          if git diff --quiet -- src/data/oss-activity.snapshot.json; then
+            echo "Snapshot unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/oss-activity.snapshot.json
+          git commit -s -m "Refresh the open-source activity snapshot ($(date -u +%F))"
+          git push

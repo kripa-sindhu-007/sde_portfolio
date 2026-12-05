@@ -634,7 +634,7 @@ export default function Projects() {
 
         <div
           ref={scrollRef}
-          className="flex gap-6 overflow-x-auto px-6 md:px-16 lg:px-24 pb-6 scroll-smooth no-scrollbar"
+          className="flex gap-6 overflow-x-auto overflow-y-hidden px-6 md:px-16 lg:px-24 pb-6 scroll-smooth no-scrollbar"
           style={{
             scrollbarWidth: "none",
             msOverflowStyle: "none",
