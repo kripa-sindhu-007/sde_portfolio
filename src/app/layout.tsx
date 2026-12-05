@@ -1,42 +1,45 @@
 import type { Metadata } from "next";
-import {
-  Outfit,
-  Space_Grotesk,
-  JetBrains_Mono,
-  Syne,
-} from "next/font/google";
+import localFont from "next/font/local";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
 import { themeInitScript } from "@/blog-kit/theme";
 
-const outfit = Outfit({
+/* Self-hosted (see ./fonts/README.md). next/font/google made Turbopack download
+   the font files during `next build`, and a flaky download failed the whole
+   build. Local files keep the build off the network; the CSS variable names
+   are unchanged, so globals.css needs nothing. Each file is a latin variable
+   font, so one file covers its full weight range. */
+const outfit = localFont({
+  src: "./fonts/outfit-latin-wght.woff2",
   variable: "--font-outfit",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "100 900",
   display: "swap",
 });
 
-const syne = Syne({
+const syne = localFont({
+  src: "./fonts/syne-latin-wght.woff2",
   variable: "--font-syne",
-  subsets: ["latin"],
-  weight: ["700", "800"],
+  weight: "400 800",
   display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
+const spaceGrotesk = localFont({
+  src: "./fonts/space-grotesk-latin-wght.woff2",
   variable: "--font-space-grotesk",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "300 700",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const jetbrainsMono = localFont({
+  src: "./fonts/jetbrains-mono-latin-wght.woff2",
   variable: "--font-jetbrains",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "100 800",
   display: "swap",
+  // The default metric-matched fallback is Arial, wrong for a monospace face.
+  adjustFontFallback: false,
+  fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
 });
 
 const siteUrl = SITE_URL;
@@ -132,7 +135,7 @@ export default function RootLayout({
           suppressHydrationWarning
         />
         <noscript>
-        {/* eslint-disable-next-line @next/next/google-font-display, @next/next/no-page-custom-font -- display=block is
+          {/* eslint-disable-next-line @next/next/google-font-display, @next/next/no-page-custom-font -- display=block is
             correct for an icon font: with swap the browser paints the ligature text
             ("arrow_forward") before the font arrives, which both looks broken and
             shifts layout. The subsetted font is ~7 KB, so the block period is tiny.
