@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-07",
+  "capturedAt": "2026-12-14",
   "authored": [
     {
       "number": 1131,
@@ -294,6 +294,15 @@
   ],
   "issues": [
     {
+      "number": 367,
+      "title": "GitLens current-line blame: annotation not muted, and its hover opens far above the line",
+      "html_url": "https://github.com/rokartur/rscode/issues/367",
+      "repository_url": "https://api.github.com/repos/rokartur/rscode",
+      "state": "open",
+      "created_at": "2026-12-13T14:49:52Z",
+      "merged_at": null
+    },
+    {
       "number": 464,
       "title": "Clarify: booleans, strings and numbers are not structures",
       "html_url": "https://github.com/open-feature/spec/issues/464",
@@ -415,6 +424,9 @@
     "2026-12-04": 1,
     "2026-12-05": 6,
     "2026-12-06": 1,
-    "2026-12-07": 3
+    "2026-12-07": 3,
+    "2026-12-09": 6,
+    "2026-12-11": 7,
+    "2026-12-13": 1
   }
 }
