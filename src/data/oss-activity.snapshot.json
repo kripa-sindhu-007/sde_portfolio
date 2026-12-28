@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-21",
+  "capturedAt": "2026-12-28",
   "authored": [
     {
       "number": 4498,
@@ -238,6 +238,15 @@
   ],
   "reviewed": [
     {
+      "number": 685,
+      "title": "fix: avoid panic when replacing an uncomparable value-type provider",
+      "html_url": "https://github.com/open-feature/go-sdk/pull/685",
+      "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
+      "state": "closed",
+      "created_at": "2026-12-09T09:12:39Z",
+      "merged_at": "2026-12-26T19:09:16Z"
+    },
+    {
       "number": 592,
       "title": "chore: promote kripa-sindhu-007 as go-sdk approver",
       "html_url": "https://github.com/open-feature/community/pull/592",
@@ -245,6 +254,15 @@
       "state": "closed",
       "created_at": "2026-12-04T13:45:21Z",
       "merged_at": "2026-12-17T18:33:17Z"
+    },
+    {
+      "number": 661,
+      "title": "chore: update release please pipeline to support release immutability",
+      "html_url": "https://github.com/open-feature/go-sdk/pull/661",
+      "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
+      "state": "open",
+      "created_at": "2026-11-23T19:08:54Z",
+      "merged_at": null
     },
     {
       "number": 659,
@@ -287,7 +305,7 @@
       "title": "fix: omit empty feature flag context id",
       "html_url": "https://github.com/open-feature/go-sdk/pull/576",
       "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
-      "state": "open",
+      "state": "closed",
       "created_at": "2026-09-07T20:13:55Z",
       "merged_at": null
     },
@@ -446,9 +464,13 @@
     "2026-12-09": 6,
     "2026-12-11": 7,
     "2026-12-13": 1,
-    "2026-12-15": 1,
+    "2026-12-15": 2,
     "2026-12-17": 2,
     "2026-12-18": 1,
-    "2026-12-20": 3
+    "2026-12-20": 5,
+    "2026-12-23": 6,
+    "2026-12-25": 2,
+    "2026-12-26": 1,
+    "2026-12-28": 1
   }
 }
