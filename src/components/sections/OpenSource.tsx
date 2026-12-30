@@ -97,8 +97,11 @@ function Heatmap({
 }) {
   // A month label sits over the column holding that month's 1st; the first
   // column is labelled only if it starts a month, so labels never collide.
+  // A 1st still in the future does not count: in the week of 28 Dec the last
+  // column shows only December days, and labelling it "Jan" reads as if they
+  // were January's.
   const monthOf = (week: DayCell[]) => {
-    const first = week.find((c) => c.date.endsWith("-01"));
+    const first = week.find((c) => c.date.endsWith("-01") && !c.future);
     return first ? MONTHS[Number(first.date.slice(5, 7)) - 1] : "";
   };
 
@@ -551,7 +554,7 @@ export default function OpenSource({ activity }: { activity: OssActivity }) {
                     className="group inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-primary/60 hover:text-primary focus-visible:text-primary focus-visible:outline-none transition-colors duration-300"
                   >
                     all pull requests
-                    <span className="material-symbols-outlined text-sm! group-hover:translate-x-0.5 transition-transform duration-300">
+                    <span className="material-symbols-outlined text-sm! leading-none! -translate-y-px group-hover:translate-x-0.5 transition-transform duration-300">
                       arrow_forward
                     </span>
                   </a>
@@ -562,7 +565,7 @@ export default function OpenSource({ activity }: { activity: OssActivity }) {
                     className="group inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-primary/60 hover:text-primary focus-visible:text-primary focus-visible:outline-none transition-colors duration-300"
                   >
                     all merge requests
-                    <span className="material-symbols-outlined text-sm! group-hover:translate-x-0.5 transition-transform duration-300">
+                    <span className="material-symbols-outlined text-sm! leading-none! -translate-y-px group-hover:translate-x-0.5 transition-transform duration-300">
                       arrow_forward
                     </span>
                   </a>
