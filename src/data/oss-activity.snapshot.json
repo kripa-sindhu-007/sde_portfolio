@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-28",
+  "capturedAt": "2026-12-30",
   "authored": [
     {
       "number": 4498,
@@ -24,9 +24,9 @@
       "title": "fix(memprovider): return TYPE_MISMATCH for scalar object evaluations",
       "html_url": "https://github.com/open-feature/go-sdk/pull/667",
       "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
-      "state": "open",
+      "state": "closed",
       "created_at": "2026-11-27T10:43:59Z",
-      "merged_at": null
+      "merged_at": "2026-12-28T20:39:02Z"
     },
     {
       "number": 658,
@@ -238,6 +238,24 @@
   ],
   "reviewed": [
     {
+      "number": 719,
+      "title": "feat: require pointers for stateful and eventing providers",
+      "html_url": "https://github.com/open-feature/go-sdk/pull/719",
+      "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
+      "state": "open",
+      "created_at": "2026-12-26T21:50:19Z",
+      "merged_at": null
+    },
+    {
+      "number": 706,
+      "title": "test(e2e): add Gherkin coverage for remaining spec suites",
+      "html_url": "https://github.com/open-feature/go-sdk/pull/706",
+      "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
+      "state": "open",
+      "created_at": "2026-12-17T13:17:37Z",
+      "merged_at": null
+    },
+    {
       "number": 685,
       "title": "fix: avoid panic when replacing an uncomparable value-type provider",
       "html_url": "https://github.com/open-feature/go-sdk/pull/685",
@@ -260,9 +278,9 @@
       "title": "chore: update release please pipeline to support release immutability",
       "html_url": "https://github.com/open-feature/go-sdk/pull/661",
       "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
-      "state": "open",
+      "state": "closed",
       "created_at": "2026-11-23T19:08:54Z",
-      "merged_at": null
+      "merged_at": "2026-12-28T20:44:54Z"
     },
     {
       "number": 659,
@@ -352,7 +370,7 @@
       "title": "[BUG] memprovider: ObjectEvaluation returns non-object values instead of TYPE_MISMATCH",
       "html_url": "https://github.com/open-feature/go-sdk/issues/666",
       "repository_url": "https://api.github.com/repos/open-feature/go-sdk",
-      "state": "open",
+      "state": "closed",
       "created_at": "2026-11-27T06:51:39Z",
       "merged_at": null
     },
@@ -471,6 +489,26 @@
     "2026-12-23": 6,
     "2026-12-25": 2,
     "2026-12-26": 1,
-    "2026-12-28": 1
+    "2026-12-28": 3,
+    "2026-12-29": 6
+  },
+  "gitlab": {
+    "capturedAt": "2026-12-30",
+    "authored": [
+      {
+        "repo": "gitlab-org/cli",
+        "iid": 4875,
+        "title": "feat(repo): add --group flag to repo search",
+        "web_url": "https://gitlab.com/gitlab-org/cli/-/merge_requests/4875",
+        "state": "opened",
+        "created_at": "2026-12-30T07:31:10.887Z",
+        "merged_at": null
+      }
+    ],
+    "issues": [],
+    "calendar": {
+      "2026-12-29": 2,
+      "2026-12-30": 3
+    }
   }
 }

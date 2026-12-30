@@ -2,10 +2,16 @@
 
 import { useState } from "react";
 import { motion } from "motion/react";
+import { SiGithub, SiGitlab } from "react-icons/si";
 import type { DayCell, OssActivity, OssPR } from "@/lib/contributions";
 
 const GITHUB_USERNAME = "kripa-sindhu-007";
+const GITLAB_USERNAME = "kripa-sindhu-007";
 const ALL_PRS_URL = `https://github.com/pulls?q=author%3A${GITHUB_USERNAME}+is%3Apr+-user%3A${GITHUB_USERNAME}`;
+/* GitLab has no public cross-project MR list (unlike github.com/pulls), so this
+   points at the one project contributed to. Revisit if a second GitLab project
+   appears. */
+const ALL_MRS_URL = `https://gitlab.com/gitlab-org/cli/-/merge_requests?author_username=${GITLAB_USERNAME}&state=all`;
 
 /* Theme-aware colour, same helper as Projects: follows the ThemePicker accent. */
 const pc = (pct: number) =>
@@ -68,8 +74,8 @@ function level(count: number) {
 /** "6 contributions · merged go-sdk#574": the total, then any upstream events. */
 function dayLog(cell: DayCell) {
   const parts = [];
-  if (cell.contributions)
-    parts.push(`${cell.contributions} contribution${cell.contributions === 1 ? "" : "s"}`);
+  const total = cell.contributions + cell.gitlab;
+  if (total) parts.push(`${total} contribution${total === 1 ? "" : "s"}`);
   if (cell.events.length) parts.push(cell.events.join(", "));
   return parts.join(" · ") || "quiet day";
 }
@@ -101,7 +107,7 @@ function Heatmap({
   return (
     <div
       role="img"
-      aria-label={`GitHub contribution heatmap: activity on ${active} days over the last ${weeks.length} weeks`}
+      aria-label={`Contribution heatmap across GitHub and GitLab: activity on ${active} days over the last ${weeks.length} weeks`}
       onMouseLeave={() => onFocus(null)}
       className="grid gap-x-[3px] gap-y-[4px] lg:gap-y-[7px] items-center"
       style={{
@@ -133,9 +139,7 @@ function Heatmap({
           return (
             <span
               key={cell.date}
-              title={
-                `${shortDate(cell.date)}: ${dayLog(cell)}`
-              }
+              title={`${shortDate(cell.date)}: ${dayLog(cell)}`}
               onMouseEnter={() => onFocus(cell)}
               className={`${cell.events.length ? LIT : ""} block justify-self-center w-full max-w-[22px] aspect-square rounded-[2px] md:rounded-[3px] transition-opacity duration-200 hover:opacity-70`}
               style={{
@@ -176,11 +180,11 @@ function Legend() {
   );
 }
 
-function LiveDot({ live }: { live: boolean }) {
-  return live ? (
+function LiveDot({ stale }: { stale: string[] }) {
+  return stale.length === 0 ? (
     <span
       className="relative flex h-1.5 w-1.5"
-      title="Live from the GitHub API, refreshed daily"
+      title="Live from the GitHub API and GitLab, refreshed daily"
     >
       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-60" />
       <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-green-400" />
@@ -188,13 +192,25 @@ function LiveDot({ live }: { live: boolean }) {
   ) : (
     <span
       className="flex items-center gap-1.5"
-      title="Live data unavailable (no token, or GitHub refused the request); showing the last saved snapshot"
+      title={`Showing the last saved snapshot for: ${stale.join(", ")}`}
     >
       <span className="font-mono text-[8px] uppercase tracking-wider text-on-surface-variant/35">
         cached
       </span>
       <span className="inline-flex rounded-full h-1.5 w-1.5 bg-on-surface-variant/25" />
     </span>
+  );
+}
+
+/** Which host a row came from; muted like the repo text beside it. */
+function HostMark({ host }: { host: "github" | "gitlab" }) {
+  const Icon = host === "gitlab" ? SiGitlab : SiGithub;
+  return (
+    <Icon
+      aria-hidden
+      title={host === "gitlab" ? "GitLab" : "GitHub"}
+      className="w-2.5 h-2.5 shrink-0 text-on-surface-variant/40"
+    />
   );
 }
 
@@ -211,11 +227,14 @@ function PRRow({ pr }: { pr: OssPR }) {
     >
       <span className="flex items-baseline gap-2">
         <span className="font-mono text-[11px] text-primary/60 group-hover:text-primary shrink-0 transition-colors duration-300">
-          #{pr.number}
+          {/* the sigil and number from the ref contributions.ts builds, so
+              the !/# rule lives in one place: "cli!4875" → "!4875" */}
+          {pr.ref.slice(pr.ref.search(/[#!]\d+$/))}
         </span>
         <span className="font-mono text-[11px] text-on-surface/70 group-hover:text-on-surface truncate transition-colors duration-300">
           {pr.repo}
         </span>
+        <HostMark host={pr.host} />
         <span className="grow" />
         <span className="font-mono text-[10px] text-on-surface-variant/35 shrink-0 tabular-nums">
           {shortDate(pr.date)}
@@ -237,12 +256,29 @@ function PRRow({ pr }: { pr: OssPR }) {
  */
 export default function OpenSource({ activity }: { activity: OssActivity }) {
   const [focused, setFocused] = useState<DayCell | null>(null);
-  const { stats, mergedByRepo, merged, inReview, weeks, live, calendarLive, totalContributions } =
-    activity;
+  const {
+    stats,
+    mergedByRepo,
+    merged,
+    inReview,
+    weeks,
+    live,
+    calendarLive,
+    gitlabLive,
+    totalContributions,
+    gitlabContributions,
+  } = activity;
+  const stale = [
+    !live && "GitHub lists",
+    !calendarLive && "GitHub calendar",
+    !gitlabLive && "GitLab",
+  ].filter((l): l is string => !!l);
   const topRepos = mergedByRepo.slice(0, REPO_ROWS);
   const moreRepos = mergedByRepo.length - topRepos.length;
   const repoTotal = mergedByRepo.reduce((n, r) => n + r.count, 0) || 1;
-  const moreCount = mergedByRepo.slice(REPO_ROWS).reduce((n, r) => n + r.count, 0);
+  const moreCount = mergedByRepo
+    .slice(REPO_ROWS)
+    .reduce((n, r) => n + r.count, 0);
   const upstreamDays = weeks.flat().filter((c) => c.events.length > 0).length;
 
   const statTiles = [
@@ -277,10 +313,12 @@ export default function OpenSource({ activity }: { activity: OssActivity }) {
             Open Source
           </h2>
           <p className="mt-3 text-on-surface-variant/50 font-body text-lg max-w-2xl">
-            Six months on GitHub, with the{" "}
-            <span className="text-on-surface/85">days I shipped to open source</span>{" "}
-            ringed. Every pull request below went into a project other people
-            maintain.
+            Six months on GitHub and GitLab, with the{" "}
+            <span className="text-on-surface/85">
+              days I shipped to open source
+            </span>{" "}
+            ringed. Every pull and merge request below went into a project other
+            people maintain.
           </p>
         </motion.div>
 
@@ -295,11 +333,13 @@ export default function OpenSource({ activity }: { activity: OssActivity }) {
             <div className="p-6 md:p-7">
               <div className="flex justify-between items-center mb-5">
                 <span className="font-mono text-[10px] tracking-[0.2em] text-on-surface-variant/60 uppercase">
-                  GitHub_Activity
+                  Coding_Activity
                   <span className="ml-2 tracking-normal normal-case text-on-surface-variant/35">
-                    {totalContributions} contributions
+                    {totalContributions + gitlabContributions} contributions
                     <span className="text-on-surface-variant/20"> · </span>
-                    <span className="text-on-surface/60">{upstreamDays} open-source days</span>
+                    <span className="text-on-surface/60">
+                      {upstreamDays} open-source days
+                    </span>
                   </span>
                 </span>
                 <div className="flex items-center gap-2">
@@ -307,11 +347,21 @@ export default function OpenSource({ activity }: { activity: OssActivity }) {
                     href={`https://github.com/${GITHUB_USERNAME}`}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={`GitHub profile @${GITHUB_USERNAME}`}
                     className="hidden sm:inline font-mono text-[9px] text-primary/40 hover:text-primary focus-visible:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 rounded transition-colors duration-300"
                   >
                     @{GITHUB_USERNAME}
                   </a>
-                  <LiveDot live={live && calendarLive} />
+                  <a
+                    href={`https://gitlab.com/${GITLAB_USERNAME}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="GitLab profile"
+                    className="hidden sm:inline text-primary/40 hover:text-primary focus-visible:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 rounded transition-colors duration-300"
+                  >
+                    <SiGitlab aria-hidden className="w-2.5 h-2.5" />
+                  </a>
+                  <LiveDot stale={stale} />
                 </div>
               </div>
 
@@ -381,28 +431,42 @@ export default function OpenSource({ activity }: { activity: OssActivity }) {
                 <div className="flex h-2 gap-[2px] rounded-full overflow-hidden mb-4">
                   {topRepos.map((r, i) => (
                     <motion.span
-                      key={r.repo}
+                      key={`${r.host}:${r.repo}`}
                       initial={{ scaleX: 0 }}
                       whileInView={{ scaleX: 1 }}
                       viewport={{ once: true }}
-                      transition={{ delay: 0.5 + i * 0.08, duration: 0.7, ease }}
+                      transition={{
+                        delay: 0.5 + i * 0.08,
+                        duration: 0.7,
+                        ease,
+                      }}
                       className="block h-full origin-left"
-                      style={{ flexGrow: r.count, flexBasis: 0, background: SHARE_FILL[i] }}
+                      style={{
+                        flexGrow: r.count,
+                        flexBasis: 0,
+                        background: SHARE_FILL[i],
+                      }}
                     />
                   ))}
                   {moreCount > 0 && (
                     <span
                       className="block h-full"
-                      style={{ flexGrow: moreCount, flexBasis: 0, background: MORE_FILL }}
+                      style={{
+                        flexGrow: moreCount,
+                        flexBasis: 0,
+                        background: MORE_FILL,
+                      }}
                     />
                   )}
                 </div>
                 <ul className="flex-1 flex flex-col justify-between gap-2">
                   {topRepos.map((r, i) => {
-                    const [owner, name] = r.repo.split("/");
+                    const slash = r.repo.lastIndexOf("/");
+                    const owner = r.repo.slice(0, slash);
+                    const name = r.repo.slice(slash + 1);
                     return (
                       <li
-                        key={r.repo}
+                        key={`${r.host}:${r.repo}`}
                         title={`${r.repo}: ${r.count} merged`}
                         className="grid grid-cols-[0.5rem_minmax(0,1fr)_auto] items-center gap-2.5 font-mono text-[10px] leading-[14px]"
                       >
@@ -410,9 +474,12 @@ export default function OpenSource({ activity }: { activity: OssActivity }) {
                           className="h-2 w-2 rounded-[2px]"
                           style={{ background: SHARE_FILL[i] }}
                         />
-                        <span className="truncate text-on-surface-variant/40">
-                          {owner}/
-                          <span className="text-on-surface/80">{name}</span>
+                        <span className="flex items-center gap-1.5 min-w-0 text-on-surface-variant/40">
+                          <HostMark host={r.host} />
+                          <span className="truncate">
+                            {owner}/
+                            <span className="text-on-surface/80">{name}</span>
+                          </span>
                         </span>
                         <span className="text-right tabular-nums text-on-surface-variant/60">
                           {r.count}
@@ -476,17 +543,30 @@ export default function OpenSource({ activity }: { activity: OssActivity }) {
                     </p>
                   )}
                 </div>
-                <a
-                  href={ALL_PRS_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-1.5 mt-5 font-mono text-[10px] uppercase tracking-wider text-primary/60 hover:text-primary focus-visible:text-primary focus-visible:outline-none transition-colors duration-300"
-                >
-                  all pull requests
-                  <span className="material-symbols-outlined text-sm! group-hover:translate-x-0.5 transition-transform duration-300">
-                    arrow_forward
-                  </span>
-                </a>
+                <div className="flex flex-wrap gap-x-5 gap-y-2 mt-5">
+                  <a
+                    href={ALL_PRS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-primary/60 hover:text-primary focus-visible:text-primary focus-visible:outline-none transition-colors duration-300"
+                  >
+                    all pull requests
+                    <span className="material-symbols-outlined text-sm! group-hover:translate-x-0.5 transition-transform duration-300">
+                      arrow_forward
+                    </span>
+                  </a>
+                  <a
+                    href={ALL_MRS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-primary/60 hover:text-primary focus-visible:text-primary focus-visible:outline-none transition-colors duration-300"
+                  >
+                    all merge requests
+                    <span className="material-symbols-outlined text-sm! group-hover:translate-x-0.5 transition-transform duration-300">
+                      arrow_forward
+                    </span>
+                  </a>
+                </div>
               </div>
             </div>
           </motion.div>
