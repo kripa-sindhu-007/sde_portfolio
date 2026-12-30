@@ -31,7 +31,7 @@ export default async function Home() {
   // revalidation instead of two per visitor against a 60/hour IP limit
   const [journey, activity] = await Promise.all([getJourney(), getOssActivity()]);
   // repositories the merged PRs landed in, not every repo touched by a review or issue
-  const mergedRepos = new Set(activity.merged.map((pr) => pr.repo)).size;
+  const mergedRepos = new Set(activity.merged.map((pr) => `${pr.host}:${pr.repo}`)).size;
 
   return (
     <div className="noise-overlay relative">

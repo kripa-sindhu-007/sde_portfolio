@@ -8,6 +8,10 @@
 # repository permissions (the same kind as Vercel's GITHUB_TOKEN). The built-in
 # Actions token cannot see private contribution counts, so the calendar total
 # would drift from the one on the profile.
+#
+# The GitLab parts (merge requests, issues, profile calendar) are fetched
+# unauthenticated, so they need no secret. A GitLab failure keeps the previous
+# gitlab block and only warns; it never fails the run or blocks the GitHub data.
 
 name: OSS snapshot
 
